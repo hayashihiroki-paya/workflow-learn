@@ -1,28 +1,11 @@
 # workflow-learn
 
-GitHub Actions の動作を、短いワークフローを実行しながら学ぶリポジトリです。まず手動実行とログの確認を試し、その後は検証テーマごとに `.github/workflows/` へ YAML ファイルを追加していきます。
+GitHub Actions の動作や使い道を、小さなワークフローで試す学習リポジトリです。CI/CD に加え、定期処理、レポート作成、Issue の整理なども扱います。検証ごとに再現手順と観察結果を残し、[学習記録の例](docs/learning/09-job-summary.md) のように後から参照できるようにします。
 
 ## 最初のワークフロー
 
-`.github/workflows/01-hello.yml` を作成し、次の内容を保存します。
-
-```yaml
-name: 01 Hello
-
-on:
-  workflow_dispatch:
-
-jobs:
-  hello:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Print greeting
-        run: echo "Hello, GitHub Actions!"
-```
-
-1. ファイルをコミットし、GitHub のデフォルトブランチに反映します。
-2. リポジトリの **Actions** タブを開き、**01 Hello** → **Run workflow** を選んで実行します。
-3. 実行結果から `hello` ジョブの **Print greeting** ステップを開き、`Hello, GitHub Actions!` と表示され、ジョブが成功することを確認します。
+1. リポジトリの **Actions** タブを開き、[01 Hello](.github/workflows/01-hello.yml) → **Run workflow** を選んで実行します。
+2. 実行結果から `hello` ジョブの **Print greeting** ステップを開き、`Hello, GitHub Actions!` と表示され、ジョブが成功することを確認します。
 
 `on` は実行のきっかけ、`jobs` は実行するジョブ、`runs-on` は実行環境、`steps` はジョブ内で順番に実行する処理です。手動実行を使うには、`workflow_dispatch` を指定したファイルがデフォルトブランチに必要です。
 
@@ -32,7 +15,7 @@ jobs:
 
 | ファイル名 | 検証テーマ | 確認すること |
 | --- | --- | --- |
-| `01-hello.yml` | 手動実行、ジョブ、ステップ | 手動で実行し、ステップのログに挨拶が出る |
+| [`01-hello.yml`](.github/workflows/01-hello.yml) | 手動実行、ジョブ、ステップ | 手動で実行し、ステップのログに挨拶が出る |
 | `02-events.yml` | `push` と `pull_request` | 対象ブランチへの push とプルリクエストの作成でそれぞれ起動し、`github.event_name` の値が変わる |
 | `03-inputs-env.yml` | 手動実行時の `inputs` と `env` | 入力欄の値を環境変数に渡し、既定値での実行と値を変えた実行でログが変わる |
 | `04-conditions.yml` | `if` による条件分岐 | 手動入力を変えると、同じステップが実行されたりスキップされたりする |
@@ -41,12 +24,26 @@ jobs:
 | `07-artifacts.yml` | アーティファクトのアップロードとダウンロード | ジョブで作ったファイルを別のジョブで取得でき、実行結果の画面からもダウンロードできる |
 | `08-failure.yml` | コマンドの失敗と `failure()` | `exit 1` を実行したステップが失敗し、`if: ${{ failure() }}` を指定した後続ステップが実行される |
 
+## 用途から探す
+
+| 用途 | 試すこと | サンプル・学習記録 |
+| --- | --- | --- |
+| レポート作成 | 手動実行で選んだ値を、実行結果の Summary に Markdown で表示する | [ワークフロー](.github/workflows/09-job-summary.yml) · [学習記録](docs/learning/09-job-summary.md) |
+| 定期処理 | `schedule` で定期的に処理を起動し、UTC で指定した時刻と実行時刻を比べる | 追加予定 |
+| Issue の整理 | Issue の作成をきっかけに、条件に合うものへラベルを付ける | 追加予定 |
+| データ処理 | サンプルの CSV を集計し、別のジョブで成果物を受け取る | 追加予定 |
+| 実行の制御 | `concurrency` で同じグループの実行が重なったときの動作を確認する | 追加予定 |
+| 権限 | `permissions` で `GITHUB_TOKEN` の権限を変え、API の応答を比較する | 追加予定 |
+| CI/CD | プルリクエストでテストを実行し、リリース時にビルド成果物を生成する | 追加予定 |
+
 ## 検証の進め方
 
-1. 表からテーマを一つ選び、対応する YAML ファイルを `.github/workflows/` に追加します。
+1. テーマを一つ選び、既存のサンプルを使うか、対応する YAML ファイルを `.github/workflows/` に追加します。
 2. 実行前に、起動条件、実行されるジョブ、ログに出る値を予想します。
 3. Actions タブで対象の実行を開き、予想と実際の結果を照らし合わせます。条件分岐や失敗時の処理は、入力や終了コードを変えて両方の結果を確認します。
-4. 検証が終わったら、起動方法と確認できた動作をこの README に追記します。
+4. [学習記録テンプレート](docs/learning/template.md) を `docs/learning/` に複製し、ワークフローと同じ名前で `.md` ファイルにします。再現手順、期待した動作、観察した結果、実行 URL とコミット SHA を残し、この README の表からリンクします。
+
+ログや成果物には保存期間があるため、後から参照したい出力や差分は学習記録にも残します。同じ検証をやり直したときは、日付と実行条件を添えて結果を追記します。
 
 ## 参考資料
 
