@@ -1,0 +1,42 @@
+name: 11 Issue Topic Labels
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Choose and apply a topic label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+        run: |
+          title="${ISSUE_TITLE,,}"
+
+          case "$title" in
+            *workflow*|*action*)
+              label="learning:actions"
+              color="1d76db"
+              description="GitHub Actions の学習テーマ"
+              ;;
+            *csv*|*data*)
+              label="learning:data"
+              color="0e8a16"
+              description="データ処理の学習テーマ"
+              ;;
+            *)
+              printf '対象キーワードがないため、ラベルは付けません。\n'
+              exit 0
+              ;;
+          esac
+
+          gh label create "$label" --color "$color" --description "$description" --force
+          gh issue edit "$ISSUE_NUMBER" --add-label "$label"
+          printf 'Added label: %s\n' "$label"

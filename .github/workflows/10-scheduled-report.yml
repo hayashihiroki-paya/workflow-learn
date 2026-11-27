@@ -1,0 +1,23 @@
+name: 10 Scheduled Report
+
+on:
+  schedule:
+    - cron: "13 9 * * 1-5"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record trigger and UTC time
+        env:
+          SCHEDULE: ${{ github.event.schedule || 'manual' }}
+        run: |
+          {
+            printf '## 定期実行レポート\n\n'
+            printf -- '- 起動方法: `%s`\n' "$GITHUB_EVENT_NAME"
+            printf -- '- cron: `%s`\n' "$SCHEDULE"
+            printf -- '- 実行時刻 (UTC): `%s`\n' "$(date -u '+%Y-%m-%d %H:%M:%S')"
+          } >> "$GITHUB_STEP_SUMMARY"

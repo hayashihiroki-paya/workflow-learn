@@ -1,0 +1,30 @@
+name: 13 Concurrency Demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_group:
+        description: 同じ値の実行は互いにキャンセルされます
+        type: choice
+        options:
+          - blue
+          - green
+        default: blue
+
+permissions: {}
+
+concurrency:
+  group: concurrency-demo-${{ inputs.run_group }}
+  cancel-in-progress: true
+
+jobs:
+  demonstrate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait so another run can cancel this one
+        env:
+          RUN_GROUP: ${{ inputs.run_group }}
+        run: |
+          printf 'Group %s started. Start another run in the same group within 45 seconds.\n' "$RUN_GROUP"
+          sleep 45
+          printf 'Group %s finished.\n' "$RUN_GROUP"

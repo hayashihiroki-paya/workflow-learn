@@ -9,6 +9,8 @@ GitHub Actions の動作や使い道を、小さなワークフローで試す�
 
 `on` は実行のきっかけ、`jobs` は実行するジョブ、`runs-on` は実行環境、`steps` はジョブ内で順番に実行する処理です。手動実行を使うには、`workflow_dispatch` を指定したファイルがデフォルトブランチに必要です。
 
+`echo` などステップの出力は、実行履歴からジョブとステップを開くと確認できます。`$GITHUB_STEP_SUMMARY` に書いた内容は実行結果の **Summary** に表示されます。GitHub Mobile でも同じ実行履歴から確認できます。
+
 ## 追加していくワークフロー
 
 下表のファイル名は追加時の目安です。各ファイルに異なる `name` を付けておくと、Actions タブで目的のワークフローを見つけやすくなります。
@@ -23,17 +25,22 @@ GitHub Actions の動作や使い道を、小さなワークフローで試す�
 | `06-matrix.yml` | `strategy.matrix` | `ubuntu-latest` と `windows-latest` を指定し、OS ごとにジョブが作られる |
 | `07-artifacts.yml` | アーティファクトのアップロードとダウンロード | ジョブで作ったファイルを別のジョブで取得でき、実行結果の画面からもダウンロードできる |
 | `08-failure.yml` | コマンドの失敗と `failure()` | `exit 1` を実行したステップが失敗し、`if: ${{ failure() }}` を指定した後続ステップが実行される |
+| [`10-scheduled-report.yml`](.github/workflows/10-scheduled-report.yml) | `schedule` と UTC | 手動実行と定期実行で起動方法と時刻が Summary に記録される |
+| [`11-issue-labels.yml`](.github/workflows/11-issue-labels.yml) | Issue イベントと `GITHUB_TOKEN` | タイトルに `workflow`、`action`、`csv`、`data` が含まれる Issue に固定ラベルが付く |
+| [`12-csv-report.yml`](.github/workflows/12-csv-report.yml) | CSV 集計とアーティファクト | 集計ジョブの CSV を別ジョブでダウンロードできる |
+| [`13-concurrency.yml`](.github/workflows/13-concurrency.yml) | 同時実行の制御 | 同じグループで再実行すると、先に実行中だったジョブがキャンセルされる |
+| [`14-token-permissions.yml`](.github/workflows/14-token-permissions.yml) | `GITHUB_TOKEN` の権限 | `issues: read` を指定したトークンで Issue API を読める |
 
 ## 用途から探す
 
 | 用途 | 試すこと | サンプル・学習記録 |
 | --- | --- | --- |
 | レポート作成 | 手動実行で選んだ値を、実行結果の Summary に Markdown で表示する | [ワークフロー](.github/workflows/09-job-summary.yml) · [学習記録](docs/learning/09-job-summary.md) |
-| 定期処理 | `schedule` で定期的に処理を起動し、UTC で指定した時刻と実行時刻を比べる | 追加予定 |
-| Issue の整理 | Issue の作成をきっかけに、条件に合うものへラベルを付ける | 追加予定 |
-| データ処理 | サンプルの CSV を集計し、別のジョブで成果物を受け取る | 追加予定 |
-| 実行の制御 | `concurrency` で同じグループの実行が重なったときの動作を確認する | 追加予定 |
-| 権限 | `permissions` で `GITHUB_TOKEN` の権限を変え、API の応答を比較する | 追加予定 |
+| 定期処理 | 平日の UTC 時刻で起動し、実行時刻を Summary に記録する | [ワークフロー](.github/workflows/10-scheduled-report.yml) · [学習記録](docs/learning/10-scheduled-report.md) |
+| Issue の整理 | Issue のタイトルに応じて、決められたラベルを付ける | [ワークフロー](.github/workflows/11-issue-labels.yml) · [学習記録](docs/learning/11-issue-labels.md) |
+| データ処理 | CSV を集計し、別のジョブでレポートの成果物を受け取る | [ワークフロー](.github/workflows/12-csv-report.yml) · [学習記録](docs/learning/12-csv-report.md) |
+| 実行の制御 | 同じグループの実行を重ね、`concurrency` によるキャンセルを確認する | [ワークフロー](.github/workflows/13-concurrency.yml) · [学習記録](docs/learning/13-concurrency.md) |
+| 権限 | `issues: read` を付けた `GITHUB_TOKEN` で Issue API を読む | [ワークフロー](.github/workflows/14-token-permissions.yml) · [学習記録](docs/learning/14-token-permissions.md) |
 | CI/CD | プルリクエストでテストを実行し、リリース時にビルド成果物を生成する | 追加予定 |
 
 ## 検証の進め方

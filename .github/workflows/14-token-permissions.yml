@@ -1,0 +1,23 @@
+name: 14 Token Permissions
+
+on:
+  workflow_dispatch:
+
+permissions:
+  issues: read
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Count issues visible to the token
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          issue_count=$(gh api "repos/$GITHUB_REPOSITORY/issues?per_page=100" --jq '[.[] | select(.pull_request == null)] | length')
+          printf 'Issues in the first API page: %s\n' "$issue_count"
+          {
+            printf '## Issue API の読み取り\n\n'
+            printf -- '- 先頭ページで取得した Issue 数: %s\n' "$issue_count"
+            printf -- '- ワークフローに指定した権限: `issues: read`\n'
+          } >> "$GITHUB_STEP_SUMMARY"
