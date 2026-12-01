@@ -43,6 +43,8 @@ GitHub Actions の動作や使い道を、小さなワークフローで試す�
 | 権限 | `issues: read` を付けた `GITHUB_TOKEN` で Issue API を読む | [ワークフロー](.github/workflows/14-token-permissions.yml) · [学習記録](docs/learning/14-token-permissions.md) |
 | CI/CD | プルリクエストでテストを実行し、リリース時にビルド成果物を生成する | 追加予定 |
 
+GH-200 の Node.js CI、Reusable Workflow、Service Container、自作 Action などの学習順は、[GH-200 学習ロードマップ](docs/learning/gh-200-roadmap.md) にまとめています。
+
 ## 検証の進め方
 
 1. テーマを一つ選び、既存のサンプルを使うか、対応する YAML ファイルを `.github/workflows/` に追加します。
